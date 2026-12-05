@@ -6,6 +6,15 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html). This is the ver
 repository (Dockerfiles, tests, workflows); every image carries it in the label
 `io.github.marcfauser.php-fpm-images.version`. The image tags follow PHP.
 
+## [1.0.2] - 2026-12-05
+
+### Fixed
+
+- The daily check failed on 2026-12-03 because Docker Hub answered with HTTP 429.
+  `scripts/base-digest.sh` now retries both requests up to four times, 30 seconds apart;
+  curl treats 408, 429 and 5xx as transient and honours a Retry-After header. A tag that
+  does not exist (404) is still reported at once.
+
 ## [1.0.1] - 2026-11-25
 
 ### Fixed

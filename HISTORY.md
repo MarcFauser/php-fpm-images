@@ -52,3 +52,15 @@ noticed by itself. Decisions:
 - The test module lists for 8.4 and 8.5 were taken from the running containers on the
   server (`php -m`, 2026-11-25); the 8.6 list starts as a copy of 8.5's, and the first build
   shows whether 8.6 brings or drops a module.
+
+## 2026-12-05: Docker Hub says "too many requests"
+
+The daily check of 2026-12-03 (run 47031552056) stopped at the first request to Docker Hub
+with HTTP 429; the next day it passed again. Nothing was missed, because every check compares
+against `published.txt`, so a base image that changed on the 3rd would have been built on the
+4th. HEAD requests do not count against the pull limit, but the shared runner addresses are
+rate limited all the same; the log does not say whether the token or the manifest request was
+refused. The fix is curl's own retry (`--retry 4 --retry-delay 30`) on both requests, rather
+than a loop in the workflows: curl knows which answers are transient (408, 429, 5xx) and
+honours Retry-After, and a missing tag (404), which the check uses to ask whether the next
+PHP minor exists, still fails at once.
